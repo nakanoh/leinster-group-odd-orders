@@ -1,30 +1,163 @@
-name: Import verified release
+name: Verify Leinster groups
+
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/verify.yml']
+  pull_request:
+  workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
 jobs:
-  import:
-    if: github.repository == 'nakanoh/leinster-group-odd-orders' && github.event.before == '340f9ad203a7d8c26c08e62436f7cc327c1dc2c2'
+  verify:
+    name: Lean and sandboxed comparator
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-      - name: Verify and import the 55 original files
+    timeout-minutes: 45
+    defaults:
+      run:
         shell: bash
+    steps:
+      - name: Check out the full history
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify release, module headers, proof sources and comparator configuration
         run: |
           set -euo pipefail
-          src=leinster-group-odd-orders.zip.b64
-          base64 -d "$src" > "$RUNNER_TEMP/release.zip"
-          test "$(stat -c %s "$RUNNER_TEMP/release.zip")" = 64186
-          echo "a3a64f8d2aef380d4ce1216c2563ab41704294e199f9e53a820f81056f949af8  $RUNNER_TEMP/release.zip" | sha256sum -c -
-          unzip -oq "$RUNNER_TEMP/release.zip"
-          test "$(wc -l < SHA256SUMS)" = 54
+          echo '50858103c5fdd2eb7ac798f3fccf9408583346a8825167066250f933d1b44e2e  SHA256SUMS' | sha256sum -c -
           sha256sum -c SHA256SUMS
-          git rm -- "$src"
-          git add -f -- .gitignore SHA256SUMS Challenge.lean Solution.lean Leinster LICENSE README.md comparator.json lake-manifest.json lakefile.toml lean-toolchain formalization.yaml evidence logs scripts
-          test "$(git ls-files | wc -l)" = 56
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Import the verified Lean development and all release evidence'
-          git push origin HEAD:main
+          python3 - <<'PY'
+          import json, re, subprocess, tomllib
+          from pathlib import Path
+          sums = Path('SHA256SUMS').read_text().splitlines()
+          paths = {line[66:] for line in sums}
+          assert len(sums) == len(paths) == 54
+          tracked = subprocess.check_output(['git', 'ls-files', '-z']).decode().split('\0')[:-1]
+          assert set(tracked) == paths | {'SHA256SUMS', '.github/workflows/verify.yml'}
+          assert all(p.is_file() and not p.is_symlink() for p in map(Path, tracked))
+          assert not any(p.is_symlink() for p in Path('.').rglob('*'))
+          assert all('..' not in Path(p).parts and not Path(p).is_absolute() for p in tracked)
+          assert {'LICENSE', 'README.md', 'formalization.yaml'} <= paths
+          assert Path('LICENSE').read_text().strip().startswith('Apache License')
+          print('PASS release 54/54, regular files only, no symlinks or invalid paths')
+          lean = sorted(Path('.').rglob('*.lean'))
+          assert len(lean) == 29
+          for p in lean:
+              s = p.read_text()
+              assert s.startswith('module\n') and len(s.splitlines()) <= 10000, p
+              if p == Path('Challenge.lean'):
+                  assert len(s.splitlines()) == 120 and p.stat().st_size == 5170
+                  assert len(re.findall(r'^  sorry$', s, re.M)) == 3
+              else:
+                  assert not re.search(r'sorry|admit|axiom|native_decide|unsafe|implemented_by', s), p
+          print('PASS 29 module headers and size limits, 3 Challenge holes, 0 forbidden proof tokens')
+          assert Path('lean-toolchain').read_text().strip() == 'leanprover/lean4:v4.36.0'
+          lake = Path('lakefile.toml').read_text()
+          assert 'allowNonModules' not in lake
+          rev = 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'
+          assert tomllib.loads(lake)['require'][0]['rev'] == rev
+          packages = json.loads(Path('lake-manifest.json').read_text())['packages']
+          assert [p['rev'] for p in packages if p['name'] == 'mathlib'] == [rev]
+          assert json.loads(Path('comparator.json').read_text()) == {
+              'challenge_module': 'Challenge',
+              'solution_module': 'Solution',
+              'theorem_names': ['LeinsterGroup.odd_order_38886939',
+                                'LeinsterGroup.nine_orders_thirty_seven',
+                                'LeinsterGroup.two_prime_witnesses'],
+              'permitted_axioms': ['propext', 'Quot.sound', 'Classical.choice'],
+          }
+          print('PASS pinned versions and exact four-key comparator configuration')
+          PY
+          python3 scripts/check-inputs.py
+
+      - name: Scan Git history and working tree with Gitleaks
+        run: |
+          set -euo pipefail
+          v=8.24.3
+          archive="gitleaks_${v}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v$v"
+          (
+            cd "$RUNNER_TEMP"
+            curl -fsSL --retry 4 "$base/$archive" -o "$archive"
+            curl -fsSL --retry 4 "$base/gitleaks_${v}_checksums.txt" -o checksums
+            grep -F "  $archive" checksums | sha256sum -c -
+            tar -xzf "$archive" gitleaks
+          )
+          "$RUNNER_TEMP/gitleaks" version
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --log-opts=--all .
+          "$RUNNER_TEMP/gitleaks" dir --redact --no-banner .
+
+      - name: Check Bubblewrap and install the pinned Lean toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v bwrap; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends bubblewrap
+          fi
+          bwrap --version
+          bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all --die-with-parent --new-session -- /bin/true
+          curl -fsSL --retry 4 https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz |
+            tar -xz -C "$RUNNER_TEMP" elan-init
+          "$RUNNER_TEMP/elan-init" -y --no-modify-path --default-toolchain none
+          export PATH="$HOME/.elan/bin:$PATH"
+          elan toolchain install "$(cat lean-toolchain)"
+          echo "$(lean --print-prefix)/bin" >> "$GITHUB_PATH"
+          lean --version
+          lake --version
+
+      - name: Fetch pinned dependencies and the required Mathlib cache
+        run: |
+          set -euo pipefail
+          mapfile -t deps < <(awk '/^public import Mathlib\./ {print $3}' Challenge.lean Solution.lean Leinster/*.lean | sort -u)
+          test "${#deps[@]}" -eq 8
+          lake exe cache get "${deps[@]}"
+          git -C .lake/packages/mathlib rev-parse HEAD | grep -Fx fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+          git diff --exit-code
+
+      - name: Build with warnings as errors
+        run: lake --wfail build
+
+      - name: Replay all 29 modules individually with leanchecker
+        run: |
+          set -euo pipefail
+          count=0
+          for file in Challenge.lean Solution.lean Leinster/*.lean; do
+            mod="${file%.lean}"
+            mod="${mod//\//.}"
+            lake env leanchecker "$mod"
+            echo "PASS leanchecker $mod"
+            count=$((count+1))
+          done
+          test "$count" -eq 29
+          echo "PASS replay $count/29"
+
+      - name: "Audit all three main theorems with #print axioms and check the library"
+        run: |
+          lake env python3 scripts/verify.py audit
+          lake env python3 scripts/audit-library.py
+
+      - name: Verify rejection of all seven mutations
+        run: lake env python3 scripts/verify.py tamper
+
+      - name: Compare Challenge and Solution with the standard Bubblewrap sandbox
+        run: |
+          set -euo pipefail
+          unset COMPARATOR_BWRAP
+          export TMPDIR=/tmp
+          command -v bwrap
+          bwrap --version | tee -a "$GITHUB_STEP_SUMMARY"
+          log="$RUNNER_TEMP/comparator.log"
+          lake comparator 2>&1 | tee "$log"
+          if grep -Fq 'Sandbox disabled' "$log"; then exit 1; fi
+          grep -Fq 'Lean default kernel accepts the solution' "$log"
+          grep -Fq 'Your solution is okay!' "$log"
+          # Lake checks the full list together. Require both exports for each name.
+          for theorem in $(jq -r '.theorem_names[]' comparator.json); do
+            test "$(grep -Fc "$theorem" "$log")" -ge 2
+            echo "- ACCEPTED $theorem (sandboxed)" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          git diff --exit-code
+          sha256sum -c --quiet SHA256SUMS
