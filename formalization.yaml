@@ -9,8 +9,8 @@ project:
     the witnesses. A bijection with pairs of divisors proves the count and
     sum for each action. An isomorphism invariant distinguishes actions with
     the same group order. Five cases also have explicit two-prime coordinates.
-  authors: ["なかの"]
-  responsible_maintainers: ["なかの"]
+  authors: ["Hirofumi Nakano"]
+  responsible_maintainers: ["Hirofumi Nakano"]
   license: "Apache-2.0"
 classification:
   arxiv: ["math.GR"]

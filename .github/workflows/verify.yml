@@ -27,7 +27,7 @@ jobs:
       - name: Verify release, module headers, proof sources and comparator configuration
         run: |
           set -euo pipefail
-          echo '50858103c5fdd2eb7ac798f3fccf9408583346a8825167066250f933d1b44e2e  SHA256SUMS' | sha256sum -c -
+          echo '842f989185d482487742ba34c46947fb501b49c2fdf560c27bc3a1dcf293a785  SHA256SUMS' | sha256sum -c -
           sha256sum -c SHA256SUMS
           python3 - <<'PY'
           import json, re, subprocess, tomllib
