@@ -98,6 +98,17 @@ jobs:
             sudo apt-get install -y --no-install-recommends bubblewrap
           fi
           bwrap --version
+          # Ubuntu 24.04 restricts user namespaces. Grant them only to the
+          # packaged bwrap binary for the lifetime of this hosted runner.
+          if [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || true) == 1 ]]; then
+            sudo apparmor_parser -r <<'PROFILE'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile bwrap /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          PROFILE
+          fi
           bwrap --ro-bind / / --dev /dev --proc /proc --unshare-all --die-with-parent --new-session -- /bin/true
           curl -fsSL --retry 4 https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz |
             tar -xz -C "$RUNNER_TEMP" elan-init
