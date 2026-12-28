@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "LeinsterGroup.odd_order_38886939",
+    "LeinsterGroup.nine_orders_thirty_seven",
+    "LeinsterGroup.two_prime_witnesses"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

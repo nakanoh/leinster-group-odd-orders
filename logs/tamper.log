@@ -1,0 +1,71 @@
+PASS control Leinster/Data1.lean
+PASS rejected Leinster/Data1.lean [150, 77773878] changed to [150, 77773879]
+Trial.lean:32:2: error: (kernel) application type mismatch
+  id (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  decide (tally kernelTable1 quotientTable1 653 3 = (150, 77773879)) = true →
+    decide (tally kernelTable1 quotientTable1 653 3 = (150, 77773879)) = true
+PASS rejected Leinster/Data1.lean [150, 77773878] changed to [151, 77773878]
+Trial.lean:32:2: error: (kernel) application type mismatch
+  id (Eq.refl true)
+argument has type
+  true = true
+but function has type
+  decide (tally kernelTable1 quotientTable1 653 3 = (151, 77773878)) = true →
+    decide (tally kernelTable1 quotientTable1 653 3 = (151, 77773878)) = true
+PASS control Solution.lean
+PASS rejected Solution.lean [150 77773878] changed to [150 77773879]
+Trial.lean:17:4: error: Application type mismatch: The argument
+  profile_of ?m.40 rfl ?m.43 stats_653
+has type
+  Profile (Elt 1729 22491 653) (1729 * 22491) 150 (2 * (1729 * 22491))
+but is expected to have type
+  Profile (Elt 1729 22491 653) 38886939 150 77773879
+in the application
+  Exists.intro inferInstance (profile_of ?m.40 rfl ?m.43 stats_653)
+PASS rejected Solution.lean [38886939 150] changed to [38886941 150]
+Trial.lean:17:4: error: Application type mismatch: The argument
+  profile_of ?m.40 rfl ?m.43 stats_653
+has type
+  Profile (Elt 1729 22491 653) (1729 * 22491) 150 (2 * (1729 * 22491))
+but is expected to have type
+  Profile (Elt 1729 22491 653) 38886941 150 77773878
+in the application
+  Exists.intro inferInstance (profile_of ?m.40 rfl ?m.43 stats_653)
+PASS rejected Solution.lean [card Slot = 37] changed to [card Slot = 38]
+Trial.lean:26:43: error: Application type mismatch: The argument
+  size
+has type
+  Fintype.card Slot = 37
+but is expected to have type
+  Fintype.card Slot = 38
+in the application
+  And.intro size
+PASS rejected Solution.lean [1044435 2 2401] changed to [1044435 2 2400]
+Trial.lean:36:9: error: Application type mismatch: The argument
+  pair_8003
+has type
+  TwoPrime 7 2801 1044435 2 2401 20478237045 90
+but is expected to have type
+  TwoPrime 7 2801 1044435 2 2400 20478237045 90
+in the application
+  And.intro pair_8003
+PASS control Leinster/Separate.lean
+PASS rejected Leinster/Separate.lean [653, 562, 919, 828] changed to [653, 653, 919, 828]
+Trial.lean:57:47: error: Application type mismatch: The argument
+  ht
+has type
+  t ∈ [653, 562, 919, 828]
+but is expected to have type
+  t ∈ [653, 653, 919, 828]
+in the application
+  separate 7 [2] 3 1 ?m.56 ?m.57 ?m.58 ?m.59 ?m.60 ?m.61 ?m.62 ?m.63 hr ht
+Trial.lean:57:8: error: Tactic `decide` proved that the proposition
+  [653, 653, 919, 828].Nodup
+is false
+Trial.lean:57:28: error: Tactic `decide` proved that the proposition
+  (List.map (fun x => x ^ 1 % 1729) [653, 653, 919, 828]).Nodup
+is false
+PASS rejected 7/7 mutations

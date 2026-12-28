@@ -1,0 +1,15 @@
+PASS row 1 order=38886939 normal=150 total=77773878 actions=4
+PASS row 2 order=16869630375 normal=134 total=33739260750 actions=4
+PASS row 3 order=20478237045 normal=90 total=40956474090 actions=1
+PASS row 4 order=95879291625 normal=142 total=191758583250 actions=2
+PASS row 5 order=143347659315 normal=102 total=286695318630 actions=1
+PASS row 6 order=439385301225 normal=138 total=878770602450 actions=2
+PASS row 7 order=8125103863695 normal=162 total=16250207727390 actions=1
+PASS row 8 order=19933102791693 normal=702 total=39866205583386 actions=2
+PASS row 9 order=375904243427625 normal=266 total=751808486855250 actions=20
+PASS two-prime action 20478237045 (2, 2401)
+PASS two-prime action 95879291625 (9, 154)
+PASS two-prime action 143347659315 (2, 178)
+PASS two-prime action 439385301225 (16, 114)
+PASS two-prime action 19933102791693 (3, 7)
+PASS two input hashes, nine rows, 37 exact scalar tuples, five two-prime descriptions

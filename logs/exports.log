@@ -1,0 +1,18 @@
+Exporting Challenge
+9ead07b4057fa779f943cd05de2ae670cff0014061d49490fcec629b991ef844  Challenge.jsonl
+23177826 Challenge.jsonl
+Exporting Solution
+131c25c634d55fec6cf479bddf90c74097ce3a57dd654cdbb131ca8be51c07b4  Solution.jsonl
+41466765 Solution.jsonl
+Comparing locally produced exports without bubblewrap
+WARNING: Sandbox disabled, this run is not trustworthy.
+Running Lean default kernel on solution
+Lean default kernel accepts the solution
+Your solution is okay!
+Local export comparison and default kernel accepted
+Independent check of the solution export
+con-ron: 1 inductive blocks modelled in-process: Lean.Syntax (30 generated records, checked by the fold as declarations and not counted as records of the file)
+con-ron: accepted 10311 declarations (--verified)
+con-ron accepted
+NanoDa check of the same solution export
+NanoDa accepted

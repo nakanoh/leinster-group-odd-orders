@@ -1,0 +1,114 @@
+version: "v0.4"
+project:
+  name: "Thirty-seven nonisomorphic odd-order Leinster groups"
+  description: >-
+    We construct 37 pairwise nonisomorphic nonabelian Leinster groups at nine
+    distinct odd orders. The smallest listed order is 38,886,939. Each of
+    its four witnesses has 150 normal subgroups with order sum 77,773,878.
+    The largest listed order is 375,904,243,427,625 and supports twenty of
+    the witnesses. A bijection with pairs of divisors proves the count and
+    sum for each action. An isomorphism invariant distinguishes actions with
+    the same group order. Five cases also have explicit two-prime coordinates.
+  authors: ["なかの"]
+  responsible_maintainers: ["なかの"]
+  license: "Apache-2.0"
+classification:
+  arxiv: ["math.GR"]
+  msc2020: ["20D60", "20D25"]
+sources:
+  - title: "Batch 15B, cyclic and two-prime constructions of odd-order Leinster groups"
+    type: other
+    id: "sha256:db98a19e0f47f3e6f9009d941c6f363e7ec5d00f2397080a840e46cfa78b3c75"
+    location: "FC-scout-batch15b-wiki-20261228.zip, cases/leinster/ and cases/leinster/two/"
+    relationship: formalizes
+    note: >-
+      The supplied notes, orbit enumeration and two certificates specify
+      the constructions. The two JSON inputs are preserved under evidence.
+      The formal proofs have no external data dependency.
+  - title: "Formal Conjectures, Wikipedia, Leinster Groups"
+    authors: ["The Formal Conjectures Authors"]
+    type: other
+    id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/LeinsterGroup.lean"
+    relationship: background
+    license: "Apache-2.0"
+    note: "The declaration of LeinsterGroup.IsLeinster is retained verbatim."
+  - title: "Perfect numbers and groups"
+    authors: ["Tom Leinster"]
+    type: paper
+    id: "https://arxiv.org/abs/math/0104012"
+    relationship: background
+  - title: "A note on Leinster groups"
+    authors: ["Joris Nieuwveld"]
+    type: paper
+    id: "https://www.math.ru.nl/~bosma/Students/JorisNieuwveld/A_note_on_Leinster_groups.pdf"
+    relationship: background
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63/FormalConjectures/Wikipedia/LeinsterGroup.lean"
+    relationship: adapts
+    note: "Uses the same normal-subgroup identity and establishes finite existence results."
+status:
+  scope: >-
+    Each triple gives the order, the exact normal count per group and the
+    number of certified mutually nonisomorphic examples.
+    (38886939,150,4), (16869630375,134,4), (20478237045,90,1),
+    (95879291625,142,2), (143347659315,102,1), (439385301225,138,2),
+    (8125103863695,162,1), (19933102791693,702,2), (375904243427625,266,20).
+    Every sum is twice the displayed order. Each scalar is listed in
+    LeinsterGroup.catalogue. The five two-prime descriptions correspond to
+    rows 3, 4, 5, 6 and 8. They add zero classes to this count. The result
+    leaves minimality, exhaustiveness, historical priority and infinitude open.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Quot.sound", "Classical.choice"]
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Lean 4.36.0, pinned Mathlib, parallel proof development, kernel reduction,
+        Python for source comparison, test orchestration and generating literal data.
+      cost:
+        wall_time: "one interactive session"
+        spend_usd: "not tracked"
+        hardware: "Linux x86_64"
+      prompting_notes: >-
+        The requester supplied the target, notes, witness data and verification
+        requirements. The agents wrote and checked the Lean development.
+  spend_usd: "not tracked"
+  notes: >-
+    All main proofs are checked in Lean. The Challenge module contains only
+    the shared definitions and three statement holes for Comparator.
+fidelity:
+  divergences: >-
+    The isomorphism proof uses the induced maps on cyclic coordinates directly.
+    Its necessary power relation and the converse are proved in Lean. The
+    scalar tuples agree with the independent enumeration in every row. The
+    original Python search and test programs are outside the proof.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Local checks include a clean build, per-module replay, dependency audits,
+    negative tests, comparison of local exports and kernel checks. Bubblewrap
+    could not initialize its mounts on the local host. No registry or independent
+    human review is claimed.
+alignment:
+  namespace: "LeinsterGroup"
+  statements:
+    - source: "cases/leinster/proof.md, first row"
+      lean: "LeinsterGroup.odd_order_38886939"
+      module: "Solution"
+      status: "proved"
+      note: "Existence with parameters 38886939, 150 and 77773878."
+    - source: "cases/leinster/proof.md, certificate.json and orbits.md"
+      lean: "LeinsterGroup.nine_orders_thirty_seven"
+      module: "Solution"
+      status: "proved"
+      note: "Pairwise nonisomorphism over all 37 positions, with exact multiplication laws."
+    - source: "cases/leinster/two/proof.md and two/certificate.json"
+      lean: "LeinsterGroup.two_prime_witnesses"
+      module: "Solution"
+      status: "proved"
+      note: "All five prime-coordinate pairs with the specified scalar actions."
+acknowledgements: "Lean and Mathlib contributors, the Formal Conjectures project and the supplied Batch 15B notes."
